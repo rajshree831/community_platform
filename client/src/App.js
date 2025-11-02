@@ -1,6 +1,7 @@
 import React from "react";
 import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "./context/AuthContext";
+import "./App.css";
 
 // Pages
 import Login from "./pages/Login";
@@ -11,8 +12,7 @@ import ProviderDashboard from "./pages/ProviderDashboard";
 import ProviderBookingsPage from "./pages/ProviderBookingsPage";
 import ProviderMyServices from "./pages/ProviderMyServices";
 import ProviderAddService from "./pages/ProviderAddService";
-
-import "./App.css";
+import BrowseServices from "./pages/browseServices"; // ✅ make sure the file name matches exactly (capitalization matters)
 
 // ✅ Private Route Wrapper
 const PrivateRoute = ({ children }) => {
@@ -78,6 +78,14 @@ function App() {
               element={
                 <PrivateRoute>
                   <BookingsPage />
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="/services"
+              element={
+                <PrivateRoute>
+                  <BrowseServices />
                 </PrivateRoute>
               }
             />

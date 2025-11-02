@@ -2,7 +2,6 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import axios from 'axios';
 
 const AuthContext = createContext();
-
 const API_URL = 'http://localhost:5000/api/auth';
 
 export function useAuth() {
@@ -13,26 +12,30 @@ export function AuthProvider({ children }) {
   const [currentUser, setCurrentUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // ✅ TEMP FIX: skip /me call (not yet in backend)
+  // ✅ Check token on app load
   useEffect(() => {
     const token = localStorage.getItem('token');
     if (token) {
       axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-      
-      // Simulate a logged-in user (demo)
-      setCurrentUser({
-        name: 'Demo User',
-        email: 'demo@email.com',
-        type: 'customer',
-      });
-
-      setLoading(false);
+      // Optionally verify token with backend if /me exists
+      axios
+        .get(`${API_URL}/me`)
+        .then((res) => {
+          setCurrentUser(res.data.user);
+        })
+        .catch(() => {
+          // Invalid token
+          localStorage.removeItem('token');
+          delete axios.defaults.headers.common['Authorization'];
+          setCurrentUser(null);
+        })
+        .finally(() => setLoading(false));
     } else {
       setLoading(false);
     }
   }, []);
 
-  // 🔹 Login function
+  // 🔹 Login
   const login = async (email, password, userType) => {
     try {
       const response = await axios.post(`${API_URL}/login`, { email, password, userType });
@@ -41,6 +44,7 @@ export function AuthProvider({ children }) {
       localStorage.setItem('token', token);
       axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
       setCurrentUser(user);
+
       return { success: true };
     } catch (error) {
       console.error('Login error:', error.response?.data?.message || error.message);
@@ -48,7 +52,7 @@ export function AuthProvider({ children }) {
     }
   };
 
-  // 🔹 Register function
+  // 🔹 Register
   const register = async (userData, userType) => {
     try {
       const response = await axios.post(`${API_URL}/register/${userType}`, userData);
@@ -57,6 +61,7 @@ export function AuthProvider({ children }) {
       localStorage.setItem('token', token);
       axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
       setCurrentUser(user);
+
       return { success: true };
     } catch (error) {
       console.error('Registration error:', error.response?.data?.message || error.message);
@@ -64,7 +69,7 @@ export function AuthProvider({ children }) {
     }
   };
 
-  // 🔹 Logout function
+  // 🔹 Logout
   const logout = () => {
     localStorage.removeItem('token');
     delete axios.defaults.headers.common['Authorization'];

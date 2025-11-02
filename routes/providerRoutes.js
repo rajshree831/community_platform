@@ -1,6 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const db = require("../config/db");
+const providerController = require("../controllers/providerController");
 
 router.get('/:P_ID/services', providerController.getProviderServices);
 // get all services for a provider
