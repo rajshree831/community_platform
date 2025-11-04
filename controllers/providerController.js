@@ -5,13 +5,14 @@ exports.getProviderServices = async (req, res) => {
   const { P_ID } = req.params;
 
   try {
-    const result = await pool.query(
-      `SELECT s.service_id, s.title, s.description, s.price, s.availability_status
-       FROM Services s
-       JOIN Provides p ON s.service_id = p.service_id
-       WHERE p.P_ID = $1`,
-      [P_ID]
-    );
+    const result = await db.query(
+  `SELECT s.service_id, s.title, s.description, s.price, s.availability_status, s.skill_id
+   FROM Services s
+   JOIN Provides p ON s.service_id = p.service_id
+   WHERE p.P_ID = $1`,
+  [P_ID]
+);
+
 
     res.json(result.rows);
   } catch (err) {

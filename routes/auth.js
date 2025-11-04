@@ -3,6 +3,21 @@ const router = express.Router();
 const authController = require('../controllers/authController');
 const auth = require('../middleware/auth');
 
+const serviceController = require('../controllers/servicecontroller');
+
+
+
+// Get all categories
+router.get('/categories', auth, serviceController.getCategories);
+
+// Get skills for a category
+router.get('/categories/:category_id/skills', auth, serviceController.getSkills);
+
+// Add a new service (provider)
+router.post('/add-service', auth, serviceController.addService);
+
+
+
 // @route   POST api/auth/register/customer
 // @desc    Register a new customer
 // @access  Public
