@@ -14,6 +14,7 @@ import ProviderMyServices from "./pages/ProviderMyServices";
 import ProviderAddService from "./pages/ProviderAddService";
 import BrowseServices from "./pages/browseServices"; // ✅ make sure the file name matches exactly (capitalization matters)
 
+
 // ✅ Private Route Wrapper
 const PrivateRoute = ({ children }) => {
   const { currentUser } = useAuth();
